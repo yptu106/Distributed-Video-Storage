@@ -172,7 +172,14 @@ func (s *server) handleUpload(w http.ResponseWriter, r *http.Request) {
 		if err != nil || info.IsDir() {
 			return err
 		}
+
 		relName := filepath.Base(path)
+
+		// skip input.mp4 (the original uploaded file)
+		if relName == "input.mp4" {
+			return nil
+		}
+
 		content, err := os.ReadFile(path)
 		if err != nil {
 			return err
