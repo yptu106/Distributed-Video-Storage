@@ -27,3 +27,6 @@ go.work.sum
 *.mp4
 *.mpd
 *.m4s
+
+storage/
+*.db

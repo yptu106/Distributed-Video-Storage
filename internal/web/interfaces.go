@@ -13,6 +13,7 @@ type VideoMetadataService interface {
 	Create(videoId string, uploadedAt time.Time) error
 }
 
+// interface for storing video content (manifest.mpd, segements)
 type VideoContentService interface {
 	Read(videoId string, filename string) ([]byte, error)
 	Write(videoId string, filename string, data []byte) error

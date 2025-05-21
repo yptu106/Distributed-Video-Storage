@@ -42,10 +42,10 @@ func main() {
 	}
 
 	// Parse positional arguments
-	metadataServiceType := flag.Arg(0)
-	metadataServiceOptions := flag.Arg(1)
-	contentServiceType := flag.Arg(2)
-	contentServiceOptions := flag.Arg(3)
+	metadataServiceType := flag.Arg(0) // sqlite is the only option in this lab0
+	metadataServiceOptions := flag.Arg(1) // when metaDataType is sqlite, this is the db path
+	contentServiceType := flag.Arg(2) // fs is the only option in this lab
+	contentServiceOptions := flag.Arg(3) // when contentServiceType is fs, this is the dir in which to save files
 
 	// Validate port number (already an int from flag, check if positive)
 	if *port <= 0 {
@@ -58,11 +58,37 @@ func main() {
 	var metadataService web.VideoMetadataService
 	fmt.Println("Creating metadata service of type", metadataServiceType, "with options", metadataServiceOptions)
 	// TODO: Implement metadata service creation logic
+	switch metadataServiceType {
+	case "sqlite":
+		var err error
+		metadataService, err = web.NewSQLiteVideoMetadataService(metadataServiceOptions)
+		if err != nil {
+			fmt.Println("Error creating SQLite metadata service:", err)
+			return
+		}
+	default:
+		fmt.Println("Error: Unsupported metadata service type:", metadataServiceType)
+		printUsage()
+		return
+	}
 
 	// Construct content service
 	var contentService web.VideoContentService
 	fmt.Println("Creating content service of type", contentServiceType, "with options", contentServiceOptions)
 	// TODO: Implement content service creation logic
+	switch contentServiceType {
+	case "fs":
+		var err error
+		contentService, err = web.NewFSVideoContentService(contentServiceOptions)
+		if err != nil {
+			fmt.Println("Error creating FS content service:", err)
+			return
+		}
+	default:
+		fmt.Println("Error: Unsupported content service type:", contentServiceType)
+		printUsage()
+		return
+	}
 
 	// Start the server
 	server := web.NewServer(metadataService, contentService)
