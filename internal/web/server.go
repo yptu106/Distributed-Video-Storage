@@ -210,7 +210,7 @@ func (s *server) handleVideo(w http.ResponseWriter, r *http.Request) {
 	// look up metadata to check if video exists
 	video, err := s.metadataService.Read(videoId)
 	if err != nil || video == nil {
-		http.Error(w, "Video not found", http.StatusInternalServerError)
+		http.Error(w, "Video not found", http.StatusNotFound)
 		return
 	}
 
