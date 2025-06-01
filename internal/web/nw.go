@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"fmt"
+	"log"
 	"sort"
 	"strings"
 	"time"
@@ -191,9 +192,10 @@ func (nw *NetworkVideoContentService) AddNode(ctx context.Context, req *proto.Ad
 	})
 	
 	// identify the successor node for migration
-	idx := sort.Search(len(nw.ringHashes), func(i int) bool {
-		return nw.ringHashes[i] == nodeHash
-	})
+	idx, err := findHashIndex(nw.ringHashes, nodeHash)
+	if err != nil {
+		log.Fatalf("BUG: nodeHash %d should be in ring but wasn't found", nodeHash)
+	}
 	succIdx := (idx + 1) % len(nw.ringHashes)
 	succAddr := nw.hashToAddr[nw.ringHashes[succIdx]]
 
@@ -225,9 +227,11 @@ func (nw *NetworkVideoContentService) RemoveNode(ctx context.Context, req *proto
 	// migrate files from that node to its succsessor node
 
 	// identify the successor node
-	idx := sort.Search(len(nw.ringHashes), func(i int) bool {
-		return nw.ringHashes[i] == nodeHash
-	})
+	fmt.Println("Identifying successor node for", nodeAddr)
+	idx, err := findHashIndex(nw.ringHashes, nodeHash)
+	if err != nil {
+		log.Fatalf("BUG: nodeHash %d should be in ring but wasn't found", nodeHash)
+	}
 	succIdx := (idx + 1) % len(nw.ringHashes)
 	succAddr := nw.hashToAddr[nw.ringHashes[succIdx]]
 
@@ -236,6 +240,8 @@ func (nw *NetworkVideoContentService) RemoveNode(ctx context.Context, req *proto
 	prevIdx := (idx - 1 + len(nw.ringHashes)) % len(nw.ringHashes)
 	startHash := nw.ringHashes[prevIdx]
 	endHash := nw.ringHashes[idx]
+
+	fmt.Println("Predecessor index:", prevIdx, "Current index:", idx, "Successor index:", succIdx)
 
 	// migrate files from the node being removed to its successor
 	migratedFileCount, err := nw.migrateFilesInRange(ctx, nodeAddr, succAddr, startHash, endHash)
@@ -336,6 +342,15 @@ func (nw *NetworkVideoContentService) migrateFilesInRange(
 		migratedCount++
 	}
 	return migratedCount, nil
+}
+
+func findHashIndex(ring []uint64, target uint64) (int, error) {
+	for i, h := range ring {
+		if h == target {
+			return i, nil
+		}
+	}
+	return -1, fmt.Errorf("hash %d not found in ring", target)
 }
 
 // Uncomment the following line to ensure NetworkVideoContentService implements VideoContentService
