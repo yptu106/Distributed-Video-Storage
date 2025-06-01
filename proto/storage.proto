@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package tritontube;
+
+option go_package = "internal/proto;proto";
+
+import "google/protobuf/empty.proto";
+
+service StorageService {
+    rpc StoreFile(StoreFileRequest) returns (google.protobuf.Empty);
+    rpc FetchFile(FetchFileRequest) returns (FetchFileResponse);
+    rpc ListFiles(google.protobuf.Empty) returns (ListFilesResponse);
+}
+
+message StoreFileRequest {
+    string video_id = 1;
+    string file_name = 2;
+    bytes data = 3;
+}
+
+message FetchFileRequest {
+    string video_id = 1;
+    string file_name = 2;
+}
+
+message FetchFileResponse {
+    bytes data = 1;
+}
+
+message ListFilesResponse {
+    repeated string keys = 1; // each  key is "videoId/filename" (e.g., video123/manifest.mpd)
+}

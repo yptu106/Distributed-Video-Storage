@@ -14,6 +14,7 @@ type VideoMetadataService interface {
 }
 
 // interface for storing video content (manifest.mpd, segements)
+// any struct that implements this interface can be used as a content service
 type VideoContentService interface {
 	Read(videoId string, filename string) ([]byte, error)
 	Write(videoId string, filename string, data []byte) error

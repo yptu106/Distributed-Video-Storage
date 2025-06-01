@@ -3,6 +3,11 @@ package main
 import (
 	"flag"
 	"fmt"
+	"net"
+	"tritontube/internal/proto"
+	"tritontube/internal/storage"
+
+	"google.golang.org/grpc"
 )
 
 func main() {
@@ -27,5 +32,27 @@ func main() {
 	fmt.Printf("Port: %d\n", *port)
 	fmt.Printf("Base Directory: %s\n", baseDir)
 
-	panic("Lab 8: not implemented")
+	// create the storage server 
+	storageServer, err := storage.NewStorageServer(baseDir)
+	if err != nil {
+		fmt.Printf("Error creating storage server: %v\n", err)
+		return
+	}
+
+	// Start the gRPC server
+	lis, err := net.Listen("tcp", fmt.Sprintf("%s:%d", *host, *port))
+	if err != nil {
+		fmt.Printf("Error starting listener: %v\n", err)
+		return
+	}
+
+	grpcServer := grpc.NewServer()
+	proto.RegisterStorageServiceServer(grpcServer, storageServer)
+
+	fmt.Printf("Storage server listening on %s:%d\n", *host, *port)
+	if err := grpcServer.Serve(lis); err != nil {
+		fmt.Printf("Error serving gRPC server: %v\n", err)
+		return
+	}
+	fmt.Println("Storage server started successfully")
 }

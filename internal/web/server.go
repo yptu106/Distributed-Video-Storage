@@ -55,13 +55,7 @@ func (s *server) handleIndex(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Failed to list videos", http.StatusInternalServerError)
 		return
 	}
-
-	// // if no videos exist, return a 404
-	// if len(videos) == 0 {
-	// 	http.Error(w, "No videos found", http.StatusNotFound)
-	// 	return
-	// }
-
+	
 	var data []struct {
 		Id 	   string
 		EscapedId string

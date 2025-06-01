@@ -4,7 +4,11 @@ import (
 	"flag"
 	"fmt"
 	"net"
+	"strings"
+	"tritontube/internal/proto"
 	"tritontube/internal/web"
+
+	"google.golang.org/grpc"
 )
 
 // printUsage prints the usage information for the application
@@ -75,7 +79,7 @@ func main() {
 	// Construct content service
 	var contentService web.VideoContentService
 	fmt.Println("Creating content service of type", contentServiceType, "with options", contentServiceOptions)
-	// TODO: Implement content service creation logic
+
 	switch contentServiceType {
 	case "fs":
 		var err error
@@ -84,6 +88,42 @@ func main() {
 			fmt.Println("Error creating FS content service:", err)
 			return
 		}
+	case "nw":
+		parts := strings.Split(contentServiceOptions, ",")
+		if len(parts) < 2 {
+			fmt.Println("Error: nw content service requires adminAddr and at least one storage node")
+			printUsage()
+			return
+		}
+		adminAddr := parts[0]
+		storageAddrs := parts[1:]
+
+		nwService, err := web.NewNetworkVideoContentService(storageAddrs)
+		if err != nil {
+			fmt.Println("Error creating Network content service:", err)
+			return
+		}
+		contentService = nwService // Assign the network service to contentService
+
+		// start admin gRPC server in parallel with the HTTP web server
+		fmt.Println("Starting admin gRPC server on", adminAddr)
+		go func() {
+			lis, err := net.Listen("tcp", adminAddr)
+			if err != nil {
+				fmt.Println("Error starting admin listener:", err)
+				return
+			}
+			// create a new gRPC server and register the nwService
+			grpcServer := grpc.NewServer()
+			proto.RegisterVideoContentAdminServiceServer(grpcServer, nwService)
+
+			fmt.Println("Admin gRPC server listening on", adminAddr)
+			if err := grpcServer.Serve(lis); err != nil {
+				fmt.Println("Error serving admin gRPC server:", err)
+				return
+			}
+		}()
+
 	default:
 		fmt.Println("Error: Unsupported content service type:", contentServiceType)
 		printUsage()
