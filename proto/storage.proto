@@ -9,6 +9,7 @@ import "google/protobuf/empty.proto";
 service StorageService {
     rpc StoreFile(StoreFileRequest) returns (google.protobuf.Empty);
     rpc FetchFile(FetchFileRequest) returns (FetchFileResponse);
+    rpc DeleteFile(DeleteFileRequest) returns (google.protobuf.Empty);
     rpc ListFiles(google.protobuf.Empty) returns (ListFilesResponse);
 }
 
@@ -29,4 +30,9 @@ message FetchFileResponse {
 
 message ListFilesResponse {
     repeated string keys = 1; // each  key is "videoId/filename" (e.g., video123/manifest.mpd)
+}
+
+message DeleteFileRequest {
+    string video_id = 1;
+    string file_name = 2;
 }

@@ -20,9 +20,10 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	StorageService_StoreFile_FullMethodName = "/tritontube.StorageService/StoreFile"
-	StorageService_FetchFile_FullMethodName = "/tritontube.StorageService/FetchFile"
-	StorageService_ListFiles_FullMethodName = "/tritontube.StorageService/ListFiles"
+	StorageService_StoreFile_FullMethodName  = "/tritontube.StorageService/StoreFile"
+	StorageService_FetchFile_FullMethodName  = "/tritontube.StorageService/FetchFile"
+	StorageService_DeleteFile_FullMethodName = "/tritontube.StorageService/DeleteFile"
+	StorageService_ListFiles_FullMethodName  = "/tritontube.StorageService/ListFiles"
 )
 
 // StorageServiceClient is the client API for StorageService service.
@@ -31,6 +32,7 @@ const (
 type StorageServiceClient interface {
 	StoreFile(ctx context.Context, in *StoreFileRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	FetchFile(ctx context.Context, in *FetchFileRequest, opts ...grpc.CallOption) (*FetchFileResponse, error)
+	DeleteFile(ctx context.Context, in *DeleteFileRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	ListFiles(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListFilesResponse, error)
 }
 
@@ -62,6 +64,16 @@ func (c *storageServiceClient) FetchFile(ctx context.Context, in *FetchFileReque
 	return out, nil
 }
 
+func (c *storageServiceClient) DeleteFile(ctx context.Context, in *DeleteFileRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, StorageService_DeleteFile_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *storageServiceClient) ListFiles(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListFilesResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListFilesResponse)
@@ -78,6 +90,7 @@ func (c *storageServiceClient) ListFiles(ctx context.Context, in *emptypb.Empty,
 type StorageServiceServer interface {
 	StoreFile(context.Context, *StoreFileRequest) (*emptypb.Empty, error)
 	FetchFile(context.Context, *FetchFileRequest) (*FetchFileResponse, error)
+	DeleteFile(context.Context, *DeleteFileRequest) (*emptypb.Empty, error)
 	ListFiles(context.Context, *emptypb.Empty) (*ListFilesResponse, error)
 	mustEmbedUnimplementedStorageServiceServer()
 }
@@ -94,6 +107,9 @@ func (UnimplementedStorageServiceServer) StoreFile(context.Context, *StoreFileRe
 }
 func (UnimplementedStorageServiceServer) FetchFile(context.Context, *FetchFileRequest) (*FetchFileResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method FetchFile not implemented")
+}
+func (UnimplementedStorageServiceServer) DeleteFile(context.Context, *DeleteFileRequest) (*emptypb.Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteFile not implemented")
 }
 func (UnimplementedStorageServiceServer) ListFiles(context.Context, *emptypb.Empty) (*ListFilesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListFiles not implemented")
@@ -155,6 +171,24 @@ func _StorageService_FetchFile_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _StorageService_DeleteFile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteFileRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(StorageServiceServer).DeleteFile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: StorageService_DeleteFile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(StorageServiceServer).DeleteFile(ctx, req.(*DeleteFileRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _StorageService_ListFiles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(emptypb.Empty)
 	if err := dec(in); err != nil {
@@ -187,6 +221,10 @@ var StorageService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "FetchFile",
 			Handler:    _StorageService_FetchFile_Handler,
+		},
+		{
+			MethodName: "DeleteFile",
+			Handler:    _StorageService_DeleteFile_Handler,
 		},
 		{
 			MethodName: "ListFiles",

@@ -275,6 +275,7 @@ func (nw *NetworkVideoContentService) ListNodes(ctx context.Context, req *proto.
 	for addr := range nw.clients {
 		nodes = append(nodes, addr)
 	}
+	sort.Strings(nodes) // sort the node addresses in ascending order
 
 	return &proto.ListNodesResponse{Nodes: nodes}, nil
 }
@@ -340,6 +341,18 @@ func (nw *NetworkVideoContentService) migrateFilesInRange(
 			continue // skip this file if it cannot be stored
 		}
 		migratedCount++
+
+		// delete the file from the source node
+		_, err = srcClient.DeleteFile(ctx, &proto.DeleteFileRequest{
+			VideoId:  videoId,
+			FileName: fileName,
+		})
+		if err != nil {
+			log.Printf("Failed to delete file %s/%s from source node %s: %v", videoId, fileName, srcAddr, err)
+			continue // skip deletion errors
+		}
+
+		log.Printf("Migrated file %s/%s from %s to %s", videoId, fileName, srcAddr, dstAddr)
 	}
 	return migratedCount, nil
 }

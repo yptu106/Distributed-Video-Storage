@@ -222,6 +222,58 @@ func (x *ListFilesResponse) GetKeys() []string {
 	return nil
 }
 
+type DeleteFileRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	VideoId       string                 `protobuf:"bytes,1,opt,name=video_id,json=videoId,proto3" json:"video_id,omitempty"`
+	FileName      string                 `protobuf:"bytes,2,opt,name=file_name,json=fileName,proto3" json:"file_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteFileRequest) Reset() {
+	*x = DeleteFileRequest{}
+	mi := &file_proto_storage_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteFileRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteFileRequest) ProtoMessage() {}
+
+func (x *DeleteFileRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_storage_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteFileRequest.ProtoReflect.Descriptor instead.
+func (*DeleteFileRequest) Descriptor() ([]byte, []int) {
+	return file_proto_storage_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *DeleteFileRequest) GetVideoId() string {
+	if x != nil {
+		return x.VideoId
+	}
+	return ""
+}
+
+func (x *DeleteFileRequest) GetFileName() string {
+	if x != nil {
+		return x.FileName
+	}
+	return ""
+}
+
 var File_proto_storage_proto protoreflect.FileDescriptor
 
 const file_proto_storage_proto_rawDesc = "" +
@@ -238,10 +290,15 @@ const file_proto_storage_proto_rawDesc = "" +
 	"\x11FetchFileResponse\x12\x12\n" +
 	"\x04data\x18\x01 \x01(\fR\x04data\"'\n" +
 	"\x11ListFilesResponse\x12\x12\n" +
-	"\x04keys\x18\x01 \x03(\tR\x04keys2\xe1\x01\n" +
+	"\x04keys\x18\x01 \x03(\tR\x04keys\"K\n" +
+	"\x11DeleteFileRequest\x12\x19\n" +
+	"\bvideo_id\x18\x01 \x01(\tR\avideoId\x12\x1b\n" +
+	"\tfile_name\x18\x02 \x01(\tR\bfileName2\xa6\x02\n" +
 	"\x0eStorageService\x12A\n" +
 	"\tStoreFile\x12\x1c.tritontube.StoreFileRequest\x1a\x16.google.protobuf.Empty\x12H\n" +
-	"\tFetchFile\x12\x1c.tritontube.FetchFileRequest\x1a\x1d.tritontube.FetchFileResponse\x12B\n" +
+	"\tFetchFile\x12\x1c.tritontube.FetchFileRequest\x1a\x1d.tritontube.FetchFileResponse\x12C\n" +
+	"\n" +
+	"DeleteFile\x12\x1d.tritontube.DeleteFileRequest\x1a\x16.google.protobuf.Empty\x12B\n" +
 	"\tListFiles\x12\x16.google.protobuf.Empty\x1a\x1d.tritontube.ListFilesResponseB\x16Z\x14internal/proto;protob\x06proto3"
 
 var (
@@ -256,23 +313,26 @@ func file_proto_storage_proto_rawDescGZIP() []byte {
 	return file_proto_storage_proto_rawDescData
 }
 
-var file_proto_storage_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_proto_storage_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_proto_storage_proto_goTypes = []any{
 	(*StoreFileRequest)(nil),  // 0: tritontube.StoreFileRequest
 	(*FetchFileRequest)(nil),  // 1: tritontube.FetchFileRequest
 	(*FetchFileResponse)(nil), // 2: tritontube.FetchFileResponse
 	(*ListFilesResponse)(nil), // 3: tritontube.ListFilesResponse
-	(*emptypb.Empty)(nil),     // 4: google.protobuf.Empty
+	(*DeleteFileRequest)(nil), // 4: tritontube.DeleteFileRequest
+	(*emptypb.Empty)(nil),     // 5: google.protobuf.Empty
 }
 var file_proto_storage_proto_depIdxs = []int32{
 	0, // 0: tritontube.StorageService.StoreFile:input_type -> tritontube.StoreFileRequest
 	1, // 1: tritontube.StorageService.FetchFile:input_type -> tritontube.FetchFileRequest
-	4, // 2: tritontube.StorageService.ListFiles:input_type -> google.protobuf.Empty
-	4, // 3: tritontube.StorageService.StoreFile:output_type -> google.protobuf.Empty
-	2, // 4: tritontube.StorageService.FetchFile:output_type -> tritontube.FetchFileResponse
-	3, // 5: tritontube.StorageService.ListFiles:output_type -> tritontube.ListFilesResponse
-	3, // [3:6] is the sub-list for method output_type
-	0, // [0:3] is the sub-list for method input_type
+	4, // 2: tritontube.StorageService.DeleteFile:input_type -> tritontube.DeleteFileRequest
+	5, // 3: tritontube.StorageService.ListFiles:input_type -> google.protobuf.Empty
+	5, // 4: tritontube.StorageService.StoreFile:output_type -> google.protobuf.Empty
+	2, // 5: tritontube.StorageService.FetchFile:output_type -> tritontube.FetchFileResponse
+	5, // 6: tritontube.StorageService.DeleteFile:output_type -> google.protobuf.Empty
+	3, // 7: tritontube.StorageService.ListFiles:output_type -> tritontube.ListFilesResponse
+	4, // [4:8] is the sub-list for method output_type
+	0, // [0:4] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name
@@ -289,7 +349,7 @@ func file_proto_storage_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_storage_proto_rawDesc), len(file_proto_storage_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

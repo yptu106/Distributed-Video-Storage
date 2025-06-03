@@ -81,3 +81,18 @@ func (s *StorageServer) ListFiles(ctx context.Context, _ *emptypb.Empty) (*proto
 	}
 	return &proto.ListFilesResponse{Keys: keys}, nil
 }
+
+func (s *StorageServer) DeleteFile(ctx context.Context, req *proto.DeleteFileRequest) (*emptypb.Empty, error) {
+	filePath := filepath.Join(s.baseDir, req.VideoId, req.FileName)
+
+	// remove the file from disk
+	if err := os.Remove(filePath); err != nil {
+		return nil, err
+	}
+
+	// Check if the directory is empty and remove it if so
+	dirPath := filepath.Join(s.baseDir, req.VideoId)
+	_ = os.Remove(dirPath) // Ignore error if directory is not empty
+
+	return &emptypb.Empty{}, nil
+}
