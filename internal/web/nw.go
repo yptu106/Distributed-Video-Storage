@@ -37,21 +37,20 @@ func NewNetworkVideoContentService(nodeAddrs []string) (*NetworkVideoContentServ
 	var ringHashes []uint64
 
 	for _, addr := range nodeAddrs {
-		// establish persistent gRPC connection to each node
-		conn, err := grpc.Dial(addr, grpc.WithInsecure(), grpc.WithBlock(), grpc.WithTimeout(5 * time.Second))
-		if err != nil {
-			// close all previosuly opened connections
-			for _, c := range conns {
-				c.Close()
+		for {
+			// establish persistent gRPC connection to each node
+			conn, err := grpc.Dial(addr, grpc.WithInsecure(), grpc.WithBlock(), grpc.WithTimeout(5 * time.Second))
+			if err == nil {
+				conns[addr] = conn
+				clients[addr] = proto.NewStorageServiceClient(conn)
+				nodeHash := hashStringToUint64(addr)
+				ringHashes = append(ringHashes, nodeHash)
+				hashToAddr[nodeHash] = addr
+				break
 			}
-			return nil, fmt.Errorf("failed to dial %s: %w", addr, err)
+			log.Printf("Failed to connect to node %s: %v. Retrying...", addr, err)
+			time.Sleep(500 * time.Millisecond) // wait before retrying
 		}
-		conns[addr] = conn
-		clients[addr] = proto.NewStorageServiceClient(conn)
-
-		nodeHash := hashStringToUint64(addr)
-		ringHashes = append(ringHashes, nodeHash)
-		hashToAddr[nodeHash] = addr
 	}
 
 	// sort the ring hashes for consistent hashing
@@ -175,6 +174,7 @@ func (nw *NetworkVideoContentService) AddNode(ctx context.Context, req *proto.Ad
 	}
 
 	// establish a persistent gRPC connection to the new node
+	// TODO: for loop until connection is successful
 	conn, err := grpc.Dial(nodeAddr, grpc.WithInsecure(), grpc.WithBlock(), grpc.WithTimeout(5*time.Second))
 	if err != nil {
 		return nil, fmt.Errorf("failed to dial new node %s: %w", nodeAddr, err)
@@ -272,11 +272,11 @@ func (nw *NetworkVideoContentService) RemoveNode(ctx context.Context, req *proto
 
 func (nw *NetworkVideoContentService) ListNodes(ctx context.Context, req *proto.ListNodesRequest) (*proto.ListNodesResponse, error) {
 	nodes := make([]string, 0, len(nw.clients))
-	for addr := range nw.clients {
-		nodes = append(nodes, addr)
+	// list by hashing order
+	for _, hash := range nw.ringHashes {
+		nodes = append(nodes, nw.hashToAddr[hash])
 	}
-	sort.Strings(nodes) // sort the node addresses in ascending order
-
+	
 	return &proto.ListNodesResponse{Nodes: nodes}, nil
 }
 

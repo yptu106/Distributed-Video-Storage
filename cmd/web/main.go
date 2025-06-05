@@ -95,6 +95,7 @@ func main() {
 			printUsage()
 			return
 		}
+
 		adminAddr := parts[0]
 		storageAddrs := parts[1:]
 
