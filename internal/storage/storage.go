@@ -15,7 +15,7 @@ import (
 
 // Implement a network video content service (server)
 type StorageServer struct {
-	proto.UnsafeStorageServiceServer
+	proto.UnimplementedStorageServiceServer
 	baseDir string
 }
 
