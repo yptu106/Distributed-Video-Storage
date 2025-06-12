@@ -14,6 +14,7 @@ import (
 	"tritontube/internal/proto"
 
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 )
 
 // NetworkVideoContentService implements VideoContentService using a network of nodes.
@@ -40,7 +41,7 @@ func NewNetworkVideoContentService(nodeAddrs []string) (*NetworkVideoContentServ
 		// loop until we can establish a connection to each node
 		for {
 			// establish persistent gRPC connection to each node
-			conn, err := grpc.Dial(addr, grpc.WithInsecure(), grpc.WithBlock(), grpc.WithTimeout(5 * time.Second))
+			conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
 			if err == nil {
 				conns[addr] = conn
 				clients[addr] = proto.NewStorageServiceClient(conn)
