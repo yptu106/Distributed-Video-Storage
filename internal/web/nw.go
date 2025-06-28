@@ -177,7 +177,7 @@ func (nw *NetworkVideoContentService) AddNode(ctx context.Context, req *proto.Ad
 	}
 	
 	// establish a persistent gRPC connection to the new node
-	conn, err := grpc.Dial(nodeAddr, grpc.WithInsecure(), grpc.WithBlock(), grpc.WithTimeout(5*time.Second))
+	conn, err := grpc.NewClient(nodeAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
 		return nil, fmt.Errorf("failed to dial new node %s: %w", nodeAddr, err)
 	}

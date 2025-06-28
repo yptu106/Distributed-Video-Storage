@@ -61,13 +61,20 @@ func main() {
 	// Construct metadata service
 	var metadataService web.VideoMetadataService
 	fmt.Println("Creating metadata service of type", metadataServiceType, "with options", metadataServiceOptions)
-	// TODO: Implement metadata service creation logic
 	switch metadataServiceType {
 	case "sqlite":
 		var err error
 		metadataService, err = web.NewSQLiteVideoMetadataService(metadataServiceOptions)
 		if err != nil {
 			fmt.Println("Error creating SQLite metadata service:", err)
+			return
+		}
+	case "etcd":
+		endpoints := strings.Split(metadataServiceOptions, ",")
+		var err error
+		metadataService, err = web.NewEtcdVideoMetadataService(endpoints)
+		if err != nil {
+			fmt.Println("Error creating Etcd metadata service:", err)
 			return
 		}
 	default:
